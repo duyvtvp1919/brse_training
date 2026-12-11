@@ -1,0 +1,10 @@
+.venv/
+data/
+test-results/
+vendor/
+node_modules/
+static/curriculum.js
+static/handbook.html
+static/plan-changes.html
+static/review.html
+docs/

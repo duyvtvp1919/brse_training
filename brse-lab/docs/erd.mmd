@@ -1,0 +1,69 @@
+erDiagram
+    USERS ||--|| PROFILES : has
+    USERS ||--o{ ORDERS : places
+    CATEGORIES ||--o{ PRODUCTS : groups
+    ORDERS ||--|{ ORDER_ITEMS : contains
+    PRODUCTS ||--o{ ORDER_ITEMS : referenced_by
+    PRODUCTS ||--o{ FILES : has
+    USERS ||--o{ FILES : uploads
+    USERS o|--o{ NOTIFICATIONS : receives
+    USERS {
+        INTEGER id PK
+        TEXT email UK
+        TEXT name
+        TEXT role
+        INTEGER verified
+    }
+    PROFILES {
+        INTEGER user_id PK,FK
+        TEXT phone
+        TEXT address
+    }
+    CATEGORIES {
+        INTEGER id PK
+        TEXT name UK
+    }
+    PRODUCTS {
+        INTEGER id PK
+        TEXT sku UK
+        TEXT name
+        INTEGER category_id FK
+        INTEGER price
+        INTEGER stock
+        INTEGER is_deleted
+        INTEGER version
+    }
+    ORDERS {
+        INTEGER id PK
+        INTEGER user_id FK
+        TEXT status
+        TEXT shipping_address
+        INTEGER total
+        INTEGER version
+        TEXT created_at
+    }
+    ORDER_ITEMS {
+        INTEGER id PK
+        INTEGER order_id FK
+        INTEGER product_id FK
+        TEXT product_name
+        INTEGER unit_price
+        INTEGER quantity
+    }
+    FILES {
+        INTEGER id PK
+        INTEGER product_id FK
+        INTEGER uploader_id FK
+        TEXT stored_name UK
+        TEXT original_name
+        TEXT mime
+        INTEGER size
+    }
+    NOTIFICATIONS {
+        INTEGER id PK
+        INTEGER user_id FK
+        TEXT recipient
+        TEXT channel
+        TEXT body
+        TEXT status
+    }

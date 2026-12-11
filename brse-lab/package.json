@@ -1,0 +1,11 @@
+{
+  "name": "brse-lab-dev-tools",
+  "private": true,
+  "scripts": {
+    "format": "prettier --write static/js static/index.html static/style.css",
+    "format:check": "prettier --check static/js static/index.html static/style.css"
+  },
+  "devDependencies": {
+    "prettier": "3.3.3"
+  }
+}

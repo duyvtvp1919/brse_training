@@ -1,0 +1,40 @@
+# Python environments, bytecode and tool caches.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Machine-specific settings and credentials. Keep setup examples in Git.
+.env
+.env.*
+!.env.example
+!.env.lan.example
+
+# Runtime databases, uploads, backups, logs and test evidence.
+/data/
+/test-results/
+*.log
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db-journal
+
+# Regenerable documentation exports; retain HTML/SQL/Mermaid/templates.
+/docs/*.pdf
+/docs/*-preview.png
+/docs/demo-preview.png
+/docs/test-cases.xlsx
+
+# Local frontend/build tooling (the app itself is buildless).
+node_modules/
+dist/
+build/
+*.egg-info/
+
+# vendor/*.whl and samples/* are intentionally tracked for offline setup/tests.

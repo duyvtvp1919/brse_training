@@ -1,0 +1,43 @@
+erDiagram
+    USERS ||--o{ ORDERS : places
+    CATEGORIES ||--o{ PRODUCTS : contains
+    ORDERS ||--|{ ORDER_ITEMS : has
+    PRODUCTS ||--o{ ORDER_ITEMS : referenced_by
+    USERS {
+        BIGINT id PK
+        VARCHAR email UK
+        VARCHAR name
+        VARCHAR role
+        BOOLEAN is_locked
+    }
+    CATEGORIES {
+        BIGINT id PK
+        VARCHAR name UK
+    }
+    PRODUCTS {
+        BIGINT id PK
+        VARCHAR sku UK
+        VARCHAR name
+        BIGINT category_id FK
+        DECIMAL price
+        INT stock
+        BOOLEAN is_deleted
+        INT version
+        DATETIME created_at
+    }
+    ORDERS {
+        BIGINT id PK
+        BIGINT user_id FK
+        VARCHAR status
+        VARCHAR shipping_address
+        DECIMAL total
+        DATETIME created_at
+    }
+    ORDER_ITEMS {
+        BIGINT id PK
+        BIGINT order_id FK
+        BIGINT product_id FK
+        VARCHAR product_name
+        DECIMAL unit_price
+        INT quantity
+    }

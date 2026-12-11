@@ -1,0 +1,70 @@
+Refactor verification — 11 December 2026 (Asia/Bangkok)
+
+Backend split into config, HTTP transport, validation/security, shared services
+and endpoint modules. Browser uses native ES modules with explicit imports,
+separate views/events/core, and formatted HTML templates. No build step needed.
+Live source excerpts resolve Python functions and current line numbers.
+
+PASS: 19/19 API integration tests on SQLite, 19/19 on MariaDB.
+Source excerpt assertions also compare returned text against its actual file.
+PASS: Chrome browser regression on isolated MariaDB, desktop/mobile, all 16 SQL
+examples, core business flows, four practice types, code reading and account lock.
+Zero uncaught JavaScript errors in exercised flows.
+Evidence: test-results/browser-v2-1796953883822992400/
+PASS: Black check (29 Python files), Ruff checks and Prettier check.
+Git ignore excludes runtime data/settings/tools/test artifacts, while retaining
+environment examples, source, schemas, sample files and offline wheels.
+No runtime data migration or firewall change in this refactor.
+
+Earlier curriculum update and migration verification follows (historical):
+BrSE Lab v2 — new DOCX training plan, verified 10 December 2026 (Asia/Bangkok)
+
+Source plan read in full:
+Ke_hoach_hoc_BrSE_25_ngay_noi_dung_chinh.docx
+Curriculum revision: brse-plan-v2, 25 days / 5 weeks.
+
+API integration: PASS 19/19 on SQLite fallback and PASS 19/19 on MariaDB.
+MariaDB tests use a newly created brse_test_* schema and drop only that schema.
+Includes previous business regression plus:
+- Bearer token authentication, revocation, account lock/unlock.
+- Practice entries: validation, persistence, ownership, version conflict, deletion.
+- Live code excerpts and non-secret DB connection metadata.
+
+Browser v2: PASS, installed Chrome via Playwright, isolated MariaDB schema.
+Checked desktop 1440x1000 and mobile 390x844; no page overflow and no uncaught
+JavaScript errors in the exercised flows.
+- Product creation/concurrent edit, order approval, upload/download byte equality.
+- Invalid/valid XLSX import and rollback behavior.
+- All 16 curriculum SQL examples against MariaDB.
+- Postman download with current baseUrl and token-login request.
+- Validation/order/auth code excerpts.
+- Four practice-entry types, editing, persistence after reload and JSON export.
+- Account lock blocks viewer login; unlock permits login.
+- New curriculum progress and desktop/mobile workshop rendering.
+- Current handbook and plan-mapping pages rendered to PDF.
+Evidence folder: test-results/browser-v2-1796895671263928000/
+
+Migration and live cutover:
+- Original SQLite and uploaded files preserved, backup stored in data/backups/.
+- Compared ALL original fields/rows in 11 original tables before switching.
+- Matching counts: users=3, profiles=3, categories=3, products=12, orders=1,
+  order_items=2, files=0, notifications=2, sessions=3, otps=1, audit_logs=13.
+- Those are cutover counts, not a claim the runtime DB will remain unchanged.
+- Live /api/config: 200, db_engine=mariadb, curriculum=brse-plan-v2.
+- Live login/SQL/practice-list/logout: 200.
+- Live SELECT VERSION(): 11.4.14-MariaDB-ubu2404.
+- Server remains at port 8765 with previous LAN binding/Host policy.
+- MariaDB is a separate container, bound only on 127.0.0.1:3307.
+- No Windows firewall rules created, removed or modified in this update.
+  The earlier BrSE-Lab-LAN-8765 rule was removed at the user's request.
+
+46 manual test-case templates are provided; Actual/Pass-Fail cells remain empty
+for learners. This is not a claim of 46 automated test passes.
+40 Postman requests are examples for guided use, not a Run-All collection.
+
+Limits:
+Not a load/security audit or verification from a second physical computer.
+DBeaver GUI, Git/PR, Draw.io and mentor interviews are learner activities;
+the demo does not claim those have been completed on the learner's behalf.
+Email/SMS/push remain simulated; DNS/HTTPS/cloud/SSL/provider/dependency lessons
+include conceptual exercises rather than live external integrations.

@@ -1,0 +1,742 @@
+{
+  "info": {
+    "name": "BrSE Lab — Local Practice",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Không Run All. Chạy từng request theo bài tập. Login trước. GET product để làm mới version trước update/delete/restore. Dùng dữ liệu giả. Upload/Excel trả binary khi download. Kế hoạch mới: ngày 4 dùng Token login rồi Bearer requests. Token cần được che trong bằng chứng. MariaDB/DBeaver: xem sổ tay mới. Không dùng repo/dữ liệu nội bộ khi chưa được phép."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8765"
+    },
+    {
+      "key": "productId",
+      "value": "1"
+    },
+    {
+      "key": "productVersion",
+      "value": "1"
+    },
+    {
+      "key": "orderId",
+      "value": "1"
+    },
+    {
+      "key": "fileId",
+      "value": "1"
+    },
+    {
+      "key": "otp",
+      "value": "000000"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Token login — ngay 4",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/token",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"editor@brse.local\",\n  \"password\": \"Demo@12345\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code===200){pm.collectionVariables.set('accessToken',pm.response.json().access_token);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bearer — current user",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Bearer — MariaDB SELECT",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/lab/sql",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sql\": \"SELECT category_id,COUNT(*) AS products,AVG(price) AS average_price FROM products GROUP BY category_id HAVING COUNT(*) >= 2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "01 Config",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/config"
+      }
+    },
+    {
+      "name": "02 Login admin (cookie được Postman giữ)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@brse.local\",\n  \"password\": \"Demo@12345\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "03 Current user",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/me"
+      }
+    },
+    {
+      "name": "04 List products",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products?page=1&size=5&sort=price_asc"
+      }
+    },
+    {
+      "name": "05 Create product (đổi SKU khi chạy lại)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sku\": \"PM-001\",\n  \"name\": \"Postman product\",\n  \"category_id\": 1,\n  \"price\": 100000,\n  \"stock\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code < 300) { const p=pm.response.json(); pm.collectionVariables.set('productId',p.id); pm.collectionVariables.set('productVersion',p.version); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Get product and latest version",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code < 300) { const p=pm.response.json(); pm.collectionVariables.set('productId',p.id); pm.collectionVariables.set('productVersion',p.version); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Update product",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products/{{productId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sku\": \"PM-001\",\n  \"name\": \"Postman product\",\n  \"category_id\": 1,\n  \"price\": 120000,\n  \"stock\": 10,\n  \"version\": {{productVersion}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code < 300) { const p=pm.response.json(); pm.collectionVariables.set('productId',p.id); pm.collectionVariables.set('productVersion',p.version); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Soft delete",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products/{{productId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": {{productVersion}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "09 Restore (GET latest version trước)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products/{{productId}}/restore",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": {{productVersion}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10 Hard delete (đã soft delete, admin, không tham chiếu)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products/{{productId}}/hard",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": {{productVersion}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "11 Categories",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/categories"
+      }
+    },
+    {
+      "name": "12 Create order",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"shipping_address\": \"Hà Nội, Việt Nam\",\n  \"items\": [\n    {\n      \"product_id\": {{productId}},\n      \"quantity\": 1\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code===201){pm.collectionVariables.set('orderId',pm.response.json().id);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 List orders (xem version)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/orders"
+      }
+    },
+    {
+      "name": "14 Approve order",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/orders/{{orderId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"approved\",\n  \"version\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "15 Files",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/files"
+      }
+    },
+    {
+      "name": "16 Upload PNG sample",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/files",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"product_id\": {{productId}},\n  \"name\": \"sample.png\",\n  \"content_base64\": \"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aCt8AAAAASUVORK5CYII=\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "17 Download file (đặt fileId)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/files/{{fileId}}?download=1"
+      }
+    },
+    {
+      "name": "18 Delete file",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/files/{{fileId}}"
+      }
+    },
+    {
+      "name": "19 Excel template",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/template"
+      }
+    },
+    {
+      "name": "20 Export Excel",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/export"
+      }
+    },
+    {
+      "name": "21 Import Excel sample (chỉ tạo mới)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products/import",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"products-valid.xlsx\",\n  \"content_base64\": \"UEsDBBQAAAAIAHmFil1Gx01IlQAAAM0AAAAQAAAAZG9jUHJvcHMvYXBwLnhtbE3PTQvCMAwG4L9SdreZih6kDkQ9ip68zy51hbYpbYT67+0EP255ecgboi6JIia2mEXxLuRtMzLHDUDWI/o+y8qhiqHke64x3YGMsRoPpB8eA8OibdeAhTEMOMzit7Dp1C5GZ3XPlkJ3sjpRJsPiWDQ6sScfq9wcChDneiU+ixNLOZcrBf+LU8sVU57mym/8ZAW/B7oXUEsDBBQAAAAIAHmFil2NFKmp6gAAAMsBAAARAAAAZG9jUHJvcHMvY29yZS54bWylkU1PwzAMhv/KlHvrpIVJRF0vIE4gITEJxC1KvK2i+VBi1O7fk5atA8GNY/w+fmwrjQ5S+4hP0QeM1GFajbZ3SeqwYQeiIAGSPqBVqcyEy+HOR6soP+MegtLvao9Qcb4Gi6SMIgWTsAiLkZ2URi/K8BH7WWA0YI8WHSUQpYALSxht+rNhThZyTN1CDcNQDvXM5Y0EvD4+PM/LF51LpJxG1jZGSx1RkY/tdFE4jn0D34rNafZXAc0qT5B0DLhh5+Slvr3b3rO24tW6EFUh+JbfyKtaXou3yfWj/yK03nS77h/Gs6Bt4Ne/tZ9QSwMEFAAAAAgAeYWKXZlcnCMQBgAAnCcAABMAAAB4bC90aGVtZS90aGVtZTEueG1s7Vpbc9o4FH7vr9B4Z/ZtC8Y2gba0E3Npdtu0mYTtTh+FEViNbHlkkYR/v0c2EMuWDe2STbqbPAQs6fvORUfn6Dh58+4uYuiGiJTyeGDZL9vWu7cv3uBXMiQRQTAZp6/wwAqlTF61WmkAwzh9yRMSw9yCiwhLeBTL1lzgWxovI9bqtNvdVoRpbKEYR2RgfV4saEDQVFFab18gtOUfM/gVy1SNZaMBE1dBJrmItPL5bMX82t4+Zc/pOh0ygW4wG1ggf85vp+ROWojhVMLEwGpnP1Zrx9HSSICCyX2UBbpJ9qPTFQgyDTs6nVjOdnz2xO2fjMradDRtGuDj8Xg4tsvSi3AcBOBRu57CnfRsv6RBCbSjadBk2PbarpGmqo1TT9P3fd/rm2icCo1bT9Nrd93TjonGrdB4Db7xT4fDronGq9B062kmJ/2ua6TpFmhCRuPrehIVteVA0yAAWHB21szSA5ZeKfp1lBrZHbvdQVzwWO45iRH+xsUE1mnSGZY0RnKdkAUOADfE0UxQfK9BtorgwpLSXJDWzym1UBoImsiB9UeCIcXcr/31l7vJpDN6nX06zmuUf2mrAaftu5vPk/xz6OSfp5PXTULOcLwsCfH7I1thhyduOxNyOhxnQnzP9vaRpSUyz+/5CutOPGcfVpawXc/P5J6MciO73fZYffZPR24j16nAsyLXlEYkRZ/ILbrkETi1SQ0yEz8InYaYalAcAqQJMZahhvi0xqwR4BN9t74IyN+NiPerb5o9V6FYSdqE+BBGGuKcc+Zz0Wz7B6VG0fZVvNyjl1gVAZcY3zSqNSzF1niVwPGtnDwdExLNlAsGQYaXJCYSqTl+TUgT/iul2v6c00DwlC8k+kqRj2mzI6d0Js3oMxrBRq8bdYdo0jx6/gX5nDUKHJEbHQJnG7NGIYRpu/AerySOmq3CEStCPmIZNhpytRaBtnGphGBaEsbReE7StBH8Waw1kz5gyOzNkXXO1pEOEZJeN0I+Ys6LkBG/HoY4SprtonFYBP2eXsNJweiCy2b9uH6G1TNsLI73R9QXSuQPJqc/6TI0B6OaWQm9hFZqn6qHND6oHjIKBfG5Hj7lengKN5bGvFCugnsB/9HaN8Kr+ILAOX8ufc+l77n0PaHStzcjfWfB04tb3kZuW8T7rjHa1zQuKGNXcs3Ix1SvkynYOZ/A7P1oPp7x7frZJISvmlktIxaQS4GzQSS4/IvK8CrECehkWyUJy1TTZTeKEp5CG27pU/VKldflr7kouDxb5OmvoXQ+LM/5PF/ntM0LM0O3ckvqtpS+tSY4SvSxzHBOHssMO2c8kh22d6AdNfv2XXbkI6UwU5dDuBpCvgNtup3cOjiemJG5CtNSkG/D+enFeBriOdkEuX2YV23n2NHR++fBUbCj7zyWHceI8qIh7qGGmM/DQ4d5e1+YZ5XGUDQUbWysJCxGt2C41/EsFOBkYC2gB4OvUQLyUlVgMVvGAyuQonxMjEXocOeXXF/j0ZLj26ZltW6vKXcZbSJSOcJpmBNnq8reZbHBVR3PVVvysL5qPbQVTs/+Wa3InwwRThYLEkhjlBemSqLzGVO+5ytJxFU4v0UzthKXGLzj5sdxTlO4Ena2DwIyubs5qXplMWem8t8tDAksW4hZEuJNXe3V55ucrnoidvqXd8Fg8v1wyUcP5TvnX/RdQ65+9t3j+m6TO0hMnHnFEQF0RQIjlRwGFhcy5FDukpAGEwHNlMlE8AKCZKYcgJj6C73yDLkpFc6tPjl/RSyDhk5e0iUSFIqwDAUhF3Lj7++TaneM1/osgW2EVDJk1RfKQ4nBPTNyQ9hUJfOu2iYLhdviVM27Gr4mYEvDem6dLSf/217UPbQXPUbzo5ngHrOHc5t6uMJFrP9Y1h75Mt85cNs63gNe5hMsQ6R+wX2KioARq2K+uq9P+SWcO7R78YEgm/zW26T23eAMfNSrWqVkKxE/Swd8H5IGY4xb9DRfjxRiraaxrcbaMQx5gFjzDKFmON+HRZoaM9WLrDmNCm9B1UDlP9vUDWj2DTQckQVeMZm2NqPkTgo83P7vDbDCxI7h7Yu/AVBLAwQUAAAACAB5hYpdq8zQu1QCAAAuBgAAGAAAAHhsL3dvcmtzaGVldHMvc2hlZXQxLnhtbI2VzW7aQBDHX2W198Zgh7aKsKVAiFoplVBQP27VYga8Yu11dwcc+h699wV66DnHPEnepLO2cQ01NBxgd2d+M/Mfr4dhoc3aJgDIHlKV2ZAniPmV59k4gVTYC51DRpalNqlA2pqVZ3MDYlFCqfL8Xu+1lwqZ8WhYnk1NNNQbVDKDqWF2k6bC7EagdBHyPt8f3MtVguWBFw1zsYIZ4MecANp6TZyFTCGzUmfMwDLk1/2rSVASpccnCYVtrZkTM9d67TbvFyHvcRc7A7ab5UpW6VDnd7DEMShFAX3ORIxyC1NyC/lcI+rU2alQFEhHS6O/Q1YlBQXkTNXk/3hXUeqoTua3umL+V5Erq73e135bNpe0z4WFsVaf5QKTkL/lbAFLsVF4r4t3UDdsUAaMtbLlNysq5z55xxtL9dQ0JU5lVv2Kh32nW4TfO0H4NeEfEydzBDURvJi4rInLFxODmqj0e1UDyvbdCBTR0OiCGedO4dyifAjVEw+5zNx1nKEhqyQOI7veDD2kQG7rxTU0Og9lIoUOanyeiukerbTZfZWLDvjmPJwbGXflnPxHHup4fYh51KGmTX7TJv9EhLvr0asvvX5Xk04ho6ef9GokT79Shsnz4++YJXSSdHWsCuFmxjaiHNt2Q9q2oOc+hw6TA3jQGA8EBo3A4KxAv0vgKWT2/PiDodixkZlNumQFrcr8I1lt26BD1QF7rMpr3XSxQX0rFYI5nopujn4QZiUzyxSNJZqAF2/ohTHV7Kg2NADLe1NNr3KZ0DwH4xzIvtQam4171Zq/iOgPUEsDBBQAAAAIAHmFil0tfYrDgwIAAC4LAAANAAAAeGwvc3R5bGVzLnhtbN1W246bMBD9FcQHlABdFKqQh6WKVKmtVtp96KsJhljyhRqzSvr19dgkkE2G3t4KCthzfGbOjMcim96cOH0+UGqCo+CyL8KDMd2HKOr3BypI/051VFqkUVoQY6e6jfpOU1L3QBI8SlarLBKEyXC7kYPYCdMHezVIU4SrMIi2m0bJyZSE3mDXEkGDV8KLsCScVZr5xUQwfvL2xFn2iisdGKuGFmHsTP0PvyAepyB19CWYVNpZIx/GP6uRMPOo28oqXO3cNWe4V2+ZjPOL7jT0hu2mI8ZQLXd24knOeouN45dTZ3W3mpzi5CH8fUavOKshaFvO5SbvHx4/5t7PjHvx6l5WfKV0TfVFfhyeTdsNp40BvmbtwQ2M6uBVKWOUgFHNSKsk8fmdaePA+t5Tzp+hb741VwGOTeAb4FPt9h7qeB5aVePQuxknEGDuzjuf+U3+zm/HXpV5HGxC0s2/D8rQJ00bdnTzYzMJwNzHk/vkH9xHY0azul1V7WIN4EQU4Vc4aXzmoxoYN0yOswOraypvi2f9G1LZs3wVwK6qaUMGbl4uYBFO4y+0ZoPIL6ueILFx1TT+DJ0SZ9PhscGYrOmR1uU4te151af+coy30OzE3UIoy4MIBCAaC5WBsjwPjfU/5rXG8/IgqnB9H1rjrDXO8ry7UOluNBbCyu2FpJznaZplaHnL8r6MEq1hlsEPcYgqBA4aC6L9aeUXGmChbX7RG+guL7YNmvJCi6IpL1QeIKSGwMlzpAHQWMBBNwXtKBCBxIJWQ1hpCvuMKkSP+QKU5ygETYp0b5ZhhcrgRvYLPURpmucIBCAiI01RCA7sAoTKACEolKb+Q/rmexadv3PR9A95+xNQSwMEFAAAAAgAeYWKXbdH64rAAAAAFgIAAAsAAABfcmVscy8ucmVsc52SS24CMQxArxJlX0ypxAIxrNiwQ4gLuInno5nEkWPE9PaN2MAgaBFL/56eLa8PNKB2HHPbpWzGMMRc2VY1rQCyaylgnnGiWCo1S0AtoTSQ0PXYECzm8yXILcNu1rdMc/xJ9AqR67pztGV3ChT1Afiuw5ojSkNa2XGAM0v/zdzPCtSana+s7PynNfCmzPP1IJCiR0VwLPSRpEyLdpSvPp7dvqTzpWNitHjf6P/z0KgUPfm/nTClidLXRQkmb7D5BVBLAwQUAAAACAB5hYpdYZ6r0mcBAACgAgAADwAAAHhsL3dvcmtib29rLnhtbI2RW0vEMBCF/0oNC77ZXW/gsl0Q7yAqrvgqaTO1g0mmJFNX/fVOWqsrvviUzJnwzTmTxZrCS0n0kr056+M8FKphbud5HqsGnI471IKXXk3BaZYyPOdU11jBKVWdA8/57nR6mAewmpF8bLCNaqD9hxXbANrEBoCdHVBOo1fLxejsLmT5ZkUMVZqU1KQ8Iqzjz4NUZq8YsUSL/F6o/m5BZQ49OvwAU6ipymJD60sK+EGetV1Vgawt1GxoPEJgrP7Iq2TzQZexV1iX9ylzoQ6nAqwxRO5f9HwtJl9BHg9Vx3SOliGcaoaLQF2L/rnHSIx8I0e/ivHMvHZQKAltuopjciHqlRkcsaA28oU5SiNcmS/oSDJQowdzI6jf1Rf96c16t/P0bU+XOgrOUlrAOE8yNGgM+DR6uT062t6aHE9m88nZZG+Rb6CXvyoZK6xKfjIdvf3d/YPZkSyts/ZEtFt/Tdp872P8zOUnUEsDBBQAAAAIAHmFil0z6+O6rQAAAPsBAAAaAAAAeGwvX3JlbHMvd29ya2Jvb2sueG1sLnJlbHO1kT0OgzAMha8S5QAYqNShAqYurBUXiIL5EYFEsavC7RvBAEgdujBZz5a/92RnLzSKeztR1zsS82gmymXH7B4ApDscFUXW4RQmjfWj4iB9C07pQbUIaRzfwR8ZssiOTFEtDv8h2qbpNT6tfo848Q8wfKwfqENkKSrlW+Rcwmz2NsFakiiQpSjrXPqyTqSAyxIRLwZpj7Ppk396pT+HXdztV7k1z0e4rSHg9OviC1BLAwQUAAAACAB5hYpdm4ZChBsBAADXAwAAEwAAAFtDb250ZW50X1R5cGVzXS54bWytk89OwzAMxl+l6nVqMzhwQOsujCvswAuExF2j5p9ib3Rvj9uySqCxDZVLo8b293P8Jau3YwTMOmc9VnlDFB+FQNWAk1iGCJ4jdUhOEv+mnYhStXIH4n65fBAqeAJPBfUa+Xq1gVruLWXPHW+jCb7KE1jMs6cxsWdVuYzRGiWJ4+Lg9Q9K8UUouXLIwcZEXHBCnomziCH0K+FU+HqAlIyGbCsTvUjHaaKzAuloAcvLGme6DHVtFOig9o5LSowJpMYGgJwtR9HFFTTxkGH83s1uYJC5SOTUbQoR2bUEf+edbOmri8hCkMhcOeSEZO3ZJ4TecQ36VjhP+COkdvAExbDMH/N3nyf9Wxp5D6H973vWr6WTxk8NiOE9rz8BUEsBAhQAFAAAAAgAeYWKXUbHTUiVAAAAzQAAABAAAAAAAAAAAAAAAIABAAAAAGRvY1Byb3BzL2FwcC54bWxQSwECFAAUAAAACAB5hYpdjRSpqeoAAADLAQAAEQAAAAAAAAAAAAAAgAHDAAAAZG9jUHJvcHMvY29yZS54bWxQSwECFAAUAAAACAB5hYpdmVycIxAGAACcJwAAEwAAAAAAAAAAAAAAgAHcAQAAeGwvdGhlbWUvdGhlbWUxLnhtbFBLAQIUABQAAAAIAHmFil2rzNC7VAIAAC4GAAAYAAAAAAAAAAAAAAC2gR0IAAB4bC93b3Jrc2hlZXRzL3NoZWV0MS54bWxQSwECFAAUAAAACAB5hYpdLX2Kw4MCAAAuCwAADQAAAAAAAAAAAAAAgAGnCgAAeGwvc3R5bGVzLnhtbFBLAQIUABQAAAAIAHmFil23R+uKwAAAABYCAAALAAAAAAAAAAAAAACAAVUNAABfcmVscy8ucmVsc1BLAQIUABQAAAAIAHmFil1hnqvSZwEAAKACAAAPAAAAAAAAAAAAAACAAT4OAAB4bC93b3JrYm9vay54bWxQSwECFAAUAAAACAB5hYpdM+vjuq0AAAD7AQAAGgAAAAAAAAAAAAAAgAHSDwAAeGwvX3JlbHMvd29ya2Jvb2sueG1sLnJlbHNQSwECFAAUAAAACAB5hYpdm4ZChBsBAADXAwAAEwAAAAAAAAAAAAAAgAG3EAAAW0NvbnRlbnRfVHlwZXNdLnhtbFBLBQYAAAAACQAJAD4CAAADEgAAAAA=\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "22 SQL query",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/lab/sql",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sql\": \"SELECT id,sku,name,stock,version FROM products ORDER BY id DESC LIMIT 10\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "23 Controlled 500",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/lab/error?code=500"
+      }
+    },
+    {
+      "name": "24 Notifications",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/notifications"
+      }
+    },
+    {
+      "name": "25 Users",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "26 Audit log",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/audit"
+      }
+    },
+    {
+      "name": "27 Register learner",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"postman@example.test\",\n  \"name\": \"Postman learner\",\n  \"password\": \"Practice123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "28 Read simulated OTP inbox",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/demo/inbox?email=postman@example.test"
+      }
+    },
+    {
+      "name": "29 Verify OTP (đặt otp)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/verify",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"postman@example.test\",\n  \"code\": \"{{otp}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "30 Resend OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/resend",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"postman@example.test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "31 Forgot password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/forgot",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"postman@example.test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "32 Reset password (lấy OTP reset mới)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/reset",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"postman@example.test\",\n  \"code\": \"{{otp}}\",\n  \"password\": \"Changed123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "33 Expire current session",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/lab/expire",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "34 Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/logout",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Lock viewer (admin cookie)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/users/3/lock",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"locked\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Unlock viewer (admin cookie)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/users/3/lock",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"locked\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Practice entries",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/practice"
+      }
+    }
+  ]
+}

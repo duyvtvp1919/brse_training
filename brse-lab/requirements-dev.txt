@@ -1,0 +1,3 @@
+# Optional formatting/linting tools; not required to run the demo.
+black==24.10.0
+ruff==0.8.6

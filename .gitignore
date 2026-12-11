@@ -1,0 +1,15 @@
+# Workspace tools and extracted source-document intermediates.
+/.tools/
+/pdf-pages/
+/*-extracted.txt
+
+# Generated release bundle (source lives in brse-lab/).
+/brse-lab.zip
+
+# Local OS/editor files.
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~

@@ -1,0 +1,23 @@
+sequenceDiagram
+    actor User
+    participant UI as Browser UI
+    participant API as Python API
+    participant DB as SQLite
+    User->>UI: Chọn sản phẩm, số lượng, địa chỉ
+    UI->>API: POST /api/orders (session cookie)
+    API->>DB: BEGIN IMMEDIATE
+    API->>DB: Kiểm tra session và sản phẩm
+    alt Phiên hết hạn
+        API->>DB: ROLLBACK
+        API-->>UI: 401
+    else Không đủ tồn kho / sản phẩm xóa
+        API->>DB: ROLLBACK
+        API-->>UI: 409
+    else Hợp lệ
+        API->>DB: INSERT orders, order_items (snapshot)
+        API->>DB: Giảm stock, tăng version
+        API->>DB: INSERT notification mô phỏng, audit
+        API->>DB: COMMIT
+        API-->>UI: 201 (id, total, pending)
+        UI-->>User: Hiển thị đơn chờ duyệt
+    end

@@ -1,0 +1,1 @@
+This is not a PNG or JPEG. Rename a copy to test signature validation.
